@@ -1,0 +1,1149 @@
+{
+  "name": "ascent-wealth",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.23.1",
+    "framer-motion": "^11.2.10",
+    "recharts": "^2.12.7",
+    "lucide-react": "^0.379.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.4",
+    "vite": "^5.2.13"
+  }
+}import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+})/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: 'class',
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        'ascent-void': '#030712',
+        'ascent-summit': '#0ea5e9',
+        'ascent-aurora': '#6366f1',
+        'ascent-peak': '#f59e0b',
+        'ascent-growth': '#10b981',
+        'ascent-loss': '#ef4444',
+        'ascent-cloud': 'rgba(255,255,255,0.06)',
+        'ascent-glow': 'rgba(99,102,241,0.15)',
+      },
+      fontFamily: {
+        'serif-display': ['"DM Serif Display"', 'serif'],
+        'sans': ['"DM Sans"', 'sans-serif'],
+      },
+      animation: {
+        'drift': 'drift 60s linear infinite',
+        'pulse-glow': 'pulse-glow 3s ease-in-out infinite',
+        'float': 'float 6s ease-in-out infinite',
+      },
+      keyframes: {
+        drift: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-100%)' },
+        },
+        'pulse-glow': {
+          '0%, 100%': { opacity: '0.5' },
+          '50%': { opacity: '1' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+      },
+    },
+  },
+  plugins: [],
+}export default {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ascent Wealth — Climb to Financial Freedom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}# Ascent Wealth
+Personal investment tracker with mountain climbing theme.
+React 18 + Vite + Tailwind CSS + Recharts + Framer Motion.<<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="g" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <path d="M50 10 L20 90 L35 90 L50 55 L65 90 L80 90 Z" fill="url(#g)"/>
+  <circle cx="50" cy="35" r="8" fill="#f59e0b"/>
+</svg>import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import App from './App.jsx'
+import './index.css'
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </React.StrictMode>,
+)import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { MountainBackground } from './components/Layout/MountainBackground';
+import { Sidebar } from './components/Layout/Sidebar';
+import { TopBar } from './components/Layout/TopBar';
+import { Dashboard } from './pages/Dashboard';
+import { Portfolio } from './pages/Portfolio';
+import { Goals } from './pages/Goals';
+import { usePortfolio } from './hooks/usePortfolio';
+import { useGoals } from './hooks/useGoals';
+
+function App() {
+  const portfolio = usePortfolio();
+  const goals = useGoals(portfolio.totalValue);
+
+  const summitGoal = goals.goals.length > 0
+    ? Math.max(...goals.goals.map(g => g.targetAmount))
+    : 500000;
+  const altitude = Math.min(100, (portfolio.totalValue / summitGoal) * 100);
+
+  return (
+    <div className="min-h-screen relative">
+      <MountainBackground altitude={altitude} />
+      <Sidebar />
+      <div className="ml-0 md:ml-64 relative z-10 min-h-screen flex flex-col">
+        <TopBar />
+        <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+          <Routes>
+            <Route path="/" element={<Dashboard portfolio={portfolio} goals={goals.goals} />} />
+            <Route path="/portfolio" element={
+              <Portfolio portfolio={portfolio} onAdd={portfolio.addInvestment}
+                onUpdate={portfolio.updateInvestment} onDelete={portfolio.deleteInvestment} />
+            } />
+            <Route path="/goals" element={
+              <Goals goals={goals.goals} portfolioValue={portfolio.totalValue}
+                onAdd={goals.addGoal} onUpdate={goals.updateGoal} onDelete={goals.deleteGoal} />
+            } />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default App;@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ascent-void: #030712;
+  --ascent-summit: #0ea5e9;
+  --ascent-aurora: #6366f1;
+  --ascent-peak: #f59e0b;
+  --ascent-growth: #10b981;
+  --ascent-loss: #ef4444;
+  --ascent-cloud: rgba(255,255,255,0.06);
+  --ascent-glow: rgba(99,102,241,0.15);
+  --altitude: 0;
+}
+
+html.dark {
+  background-color: var(--ascent-void);
+  color: #f8fafc;
+}
+
+html:not(.dark) {
+  background-color: #f0f4ff;
+  color: #0f172a;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+html:not(.dark) .glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  box-shadow: 0 4px 30px rgba(99, 102, 241, 0.08);
+}
+
+.glass-card-hover:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+  box-shadow: 0 0 40px rgba(99, 102, 241, 0.15);
+}
+
+html:not(.dark) .glass-card-hover:hover {
+  box-shadow: 0 0 40px rgba(99, 102, 241, 0.2);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #6366f1 0%, #0ea5e9 50%, #10b981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-border {
+  position: relative;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #6366f1 0%, #0ea5e9 50%, #10b981 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.mountain-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.recharts-tooltip-wrapper {
+  outline: none !important;
+}
+
+.custom-tooltip {
+  background: rgba(3, 7, 18, 0.9) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3) !important;
+}
+
+html:not(.dark) .custom-tooltip {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 1px solid rgba(99, 102, 241, 0.2) !important;
+  box-shadow: 0 10px 40px rgba(99, 102, 241, 0.15) !important;
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}export const quotes = [
+  { text: "The stock market is a device for transferring money from the impatient to the patient.", author: "Warren Buffett", icon: "⛰️" },
+  { text: "Risk comes from not knowing what you're doing.", author: "Warren Buffett", icon: "✈️" },
+  { text: "The investor's chief problem — and even his worst enemy — is likely to be himself.", author: "Benjamin Graham", icon: "⛰️" },
+  { text: "In the short run, the market is a voting machine, but in the long run, it is a weighing machine.", author: "Benjamin Graham", icon: "🏔️" },
+  { text: "It's far better to buy a wonderful company at a fair price than a fair company at a wonderful price.", author: "Charlie Munger", icon: "✈️" },
+  { text: "Invert, always invert. Turn a situation or problem upside down.", author: "Charlie Munger", icon: "⛰️" },
+  { text: "He who lives by the crystal ball will eat shattered glass.", author: "Ray Dalio", icon: "🏔️" },
+  { text: "The biggest mistake investors make is to believe that what happened in the recent past is likely to persist.", author: "Ray Dalio", icon: "✈️" },
+  { text: "Know what you own, and know why you own it.", author: "Peter Lynch", icon: "⛰️" },
+  { text: "Behind every stock is a company. Find out what it's doing.", author: "Peter Lynch", icon: "✈️" },
+  { text: "The person that turns over the most rocks wins the game.", author: "Peter Lynch", icon: "🏔️" },
+  { text: "Time in the market beats timing the market.", author: "Kenneth Fisher", icon: "⛰️" },
+];export const samplePortfolio = [
+  { id: '1', name: 'Apple Inc.', type: 'Stock', ticker: 'AAPL', quantity: 10, purchasePrice: 150, currentPrice: 189, purchaseDate: '2023-01-15', notes: '' },
+  { id: '2', name: 'Bitcoin', type: 'Crypto', ticker: 'BTC', quantity: 0.5, purchasePrice: 28000, currentPrice: 67000, purchaseDate: '2023-03-10', notes: '' },
+  { id: '3', name: 'Vanguard S&P 500 ETF', type: 'ETF', ticker: 'VOO', quantity: 20, purchasePrice: 380, currentPrice: 450, purchaseDate: '2022-11-01', notes: '' },
+  { id: '4', name: 'Ethereum', type: 'Crypto', ticker: 'ETH', quantity: 3, purchasePrice: 1600, currentPrice: 3500, purchaseDate: '2023-06-20', notes: '' },
+  { id: '5', name: 'Cash Savings', type: 'Cash', ticker: '', quantity: 1, purchasePrice: 5000, currentPrice: 5000, purchaseDate: '2024-01-01', notes: 'Emergency fund' },
+];
+
+export const sampleGoals = [
+  { id: '1', name: 'First $100K', targetAmount: 100000, targetDate: '2025-12-31', linkedToPortfolio: true, currentAmount: 0, notes: 'The hardest and most important milestone' },
+  { id: '2', name: 'Financial Freedom Fund', targetAmount: 500000, targetDate: '2030-01-01', linkedToPortfolio: true, currentAmount: 0, notes: '' },
+];import { useState, useEffect, useCallback, useMemo } from 'react';
+import { samplePortfolio } from '../data/sampleData';
+
+const STORAGE_KEY = 'ascent_portfolio';
+const SNAPSHOTS_KEY = 'ascent_snapshots';
+
+const generateId = () => Math.random().toString(36).substring(2, 9);
+
+const getInitialPortfolio = () => {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) return JSON.parse(stored);
+  return samplePortfolio;
+};
+
+const getInitialSnapshots = () => {
+  const stored = localStorage.getItem(SNAPSHOTS_KEY);
+  if (stored) return JSON.parse(stored);
+  const snapshots = [];
+  const baseValue = 85000;
+  for (let i = 29; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+    const variation = (Math.random() - 0.4) * 0.02;
+    const value = baseValue * (1 + (29 - i) * 0.005 + variation);
+    snapshots.push({ date: date.toISOString().split('T')[0], totalValue: Math.round(value) });
+  }
+  return snapshots;
+};
+
+export function usePortfolio() {
+  const [investments, setInvestments] = useState(getInitialPortfolio);
+  const [snapshots, setSnapshots] = useState(getInitialSnapshots);
+
+  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(investments)); }, [investments]);
+  useEffect(() => { localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(snapshots)); }, [snapshots]);
+
+  useEffect(() => {
+    const today = new Date().toISOString().split('T')[0];
+    const lastSnapshot = snapshots[snapshots.length - 1];
+    if (!lastSnapshot || lastSnapshot.date !== today) {
+      const totalValue = investments.reduce((sum, inv) => sum + inv.quantity * inv.currentPrice, 0);
+      setSnapshots(prev => [...prev.slice(-89), { date: today, totalValue: Math.round(totalValue) }]);
+    }
+  }, [investments, snapshots]);
+
+  const addInvestment = useCallback((investment) => {
+    setInvestments(prev => [...prev, { ...investment, id: generateId() }]);
+  }, []);
+
+  const updateInvestment = useCallback((id, updates) => {
+    setInvestments(prev => prev.map(inv => inv.id === id ? { ...inv, ...updates } : inv));
+  }, []);
+
+  const deleteInvestment = useCallback((id) => {
+    setInvestments(prev => prev.filter(inv => inv.id !== id));
+  }, []);
+
+  const computed = useMemo(() => {
+    const enriched = investments.map(inv => {
+      const totalValue = inv.quantity * inv.currentPrice;
+      const totalCost = inv.quantity * inv.purchasePrice;
+      const gain = totalValue - totalCost;
+      const gainPercent = totalCost > 0 ? (gain / totalCost) * 100 : 0;
+      return { ...inv, totalValue, totalCost, gain, gainPercent };
+    });
+
+    const totalValue = enriched.reduce((sum, inv) => sum + inv.totalValue, 0);
+    const totalCost = enriched.reduce((sum, inv) => sum + inv.totalCost, 0);
+    const totalGain = totalValue - totalCost;
+    const totalGainPercent = totalCost > 0 ? (totalGain / totalCost) * 100 : 0;
+
+    const allocationByType = enriched.reduce((acc, inv) => {
+      acc[inv.type] = (acc[inv.type] || 0) + inv.totalValue;
+      return acc;
+    }, {});
+
+    const bestPerformer = enriched.length > 0
+      ? enriched.reduce((best, inv) => inv.gainPercent > best.gainPercent ? inv : best, enriched[0])
+      : null;
+
+    const firstDate = enriched.length > 0
+      ? enriched.reduce((earliest, inv) => new Date(inv.purchaseDate) < new Date(earliest.purchaseDate) ? inv : earliest, enriched[0]).purchaseDate
+      : null;
+
+    const daysInvesting = firstDate ? Math.max(1, Math.floor((new Date() - new Date(firstDate)) / (1000 * 60 * 60 * 24))) : 0;
+
+    return { investments: enriched, totalValue, totalCost, totalGain, totalGainPercent, allocationByType, bestPerformer, daysInvesting };
+  }, [investments]);
+
+  return { ...computed, snapshots, addInvestment, updateInvestment, deleteInvestment };
+}import { useState, useEffect, useCallback, useMemo } from 'react';
+import { sampleGoals } from '../data/sampleData';
+
+const STORAGE_KEY = 'ascent_goals';
+
+const generateId = () => Math.random().toString(36).substring(2, 9);
+
+const getInitialGoals = () => {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) return JSON.parse(stored);
+  return sampleGoals;
+};
+
+export function useGoals(portfolioValue = 0) {
+  const [goals, setGoals] = useState(getInitialGoals);
+
+  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(goals)); }, [goals]);
+
+  const addGoal = useCallback((goal) => {
+    setGoals(prev => [...prev, { ...goal, id: generateId() }]);
+  }, []);
+
+  const updateGoal = useCallback((id, updates) => {
+    setGoals(prev => prev.map(g => g.id === id ? { ...g, ...updates } : g));
+  }, []);
+
+  const deleteGoal = useCallback((id) => {
+    setGoals(prev => prev.filter(g => g.id !== id));
+  }, []);
+
+  const computedGoals = useMemo(() => {
+    return goals.map(goal => {
+      const currentAmount = goal.linkedToPortfolio ? portfolioValue : (goal.currentAmount || 0);
+      const progress = goal.targetAmount > 0 ? Math.min(100, (currentAmount / goal.targetAmount) * 100) : 0;
+      const daysRemaining = Math.max(0, Math.ceil((new Date(goal.targetDate) - new Date()) / (1000 * 60 * 60 * 24)));
+      const isAchieved = currentAmount >= goal.targetAmount;
+      return { ...goal, currentAmount, progress, daysRemaining, isAchieved };
+    });
+  }, [goals, portfolioValue]);
+
+  return { goals: computedGoals, addGoal, updateGoal, deleteGoal };
+}import React from 'react';
+import { motion } from 'framer-motion';
+
+export function GlassCard({ children, className = '', hover = true, glow = false, delay = 0 }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.5, delay, type: 'spring', stiffness: 100 }}
+      className={`glass-card rounded-2xl p-6 ${hover ? 'glass-card-hover transition-all duration-300' : ''} ${glow ? 'gradient-border' : ''} ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}import React, { useEffect, useState } from 'react';
+import { useSpring, useMotionValue, useTransform, motion } from 'framer-motion';
+
+export function AnimatedNumber({ value, prefix = '', suffix = '', decimals = 0, className = '' }) {
+  const [displayValue, setDisplayValue] = useState(0);
+  const motionValue = useMotionValue(0);
+  const springValue = useSpring(motionValue, { stiffness: 100, damping: 30 });
+
+  useEffect(() => { motionValue.set(value); }, [value, motionValue]);
+
+  useEffect(() => {
+    const unsubscribe = springValue.on('change', (v) => setDisplayValue(v));
+    return unsubscribe;
+  }, [springValue]);
+
+  const formatted = Number(displayValue).toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+
+  return <span className={className}>{prefix}{formatted}{suffix}</span>;
+}import React from 'react';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+
+export function Badge({ value, prefix = '', suffix = '%', className = '' }) {
+  const num = Number(value);
+  const isPositive = num > 0;
+  const isNeutral = num === 0;
+
+  const colors = isPositive
+    ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20'
+    : isNeutral
+    ? 'text-slate-400 bg-slate-400/10 border-slate-400/20'
+    : 'text-red-400 bg-red-400/10 border-red-400/20';
+
+  const Icon = isPositive ? TrendingUp : isNeutral ? Minus : TrendingDown;
+
+  return (
+    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border ${colors} ${className}`}>
+      <Icon size={12} />
+      {prefix}{isPositive ? '+' : ''}{num.toFixed(2)}{suffix}
+    </span>
+  );
+}import React, { useMemo } from 'react';
+
+export function MountainBackground({ altitude = 0 }) {
+  const stars = useMemo(() => {
+    return Array.from({ length: 80 }, (_, i) => ({
+      id: i,
+      cx: Math.random() * 100,
+      cy: Math.random() * 60,
+      r: Math.random() * 0.8 + 0.2,
+      opacity: Math.random() * 0.6 + 0.2,
+    }));
+  }, []);
+
+  const mountainShift = Math.min(altitude * 0.3, 20);
+
+  return (
+    <div className="mountain-bg">
+      <svg className="w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#030712" />
+            <stop offset="40%" stopColor="#0c1445" />
+            <stop offset="70%" stopColor="#1e1b4b" />
+            <stop offset="100%" stopColor="#0f172a" />
+          </linearGradient>
+          <linearGradient id="skyGradLight" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#f0f4ff" />
+            <stop offset="50%" stopColor="#e0e7ff" />
+            <stop offset="100%" stopColor="#c7d2fe" />
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur" />
+            <feMerge>
+              <feMergeNode in="coloredBlur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <rect width="1440" height="900" fill="url(#skyGrad)" className="dark:block hidden" />
+        <rect width="1440" height="900" fill="url(#skyGradLight)" className="dark:hidden block" />
+
+        <g className="dark:block hidden">
+          {stars.map((star) => (
+            <circle key={star.id} cx={`${star.cx}%`} cy={`${star.cy}%`} r={star.r} fill="white" opacity={star.opacity} />
+          ))}
+        </g>
+
+        <ellipse cx="720" cy="200" rx="600" ry="150" fill="rgba(99,102,241,0.08)" filter="url(#glow)" className="dark:block hidden" />
+        <ellipse cx="720" cy="250" rx="500" ry="120" fill="rgba(14,165,233,0.06)" filter="url(#glow)" className="dark:block hidden" />
+
+        <path d={`M0,900 L0,${500 - mountainShift * 0.3} Q180,${420 - mountainShift * 0.3} 360,${480 - mountainShift * 0.3} T720,${400 - mountainShift * 0.3} T1080,${450 - mountainShift * 0.3} T1440,${380 - mountainShift * 0.3} L1440,900 Z`} fill="#1e1b4b" className="dark:fill-[#1e1b4b] fill-[#c7d2fe]" opacity="0.6" />
+        <path d={`M0,900 L0,${600 - mountainShift * 0.6} Q200,${520 - mountainShift * 0.6} 400,${580 - mountainShift * 0.6} T800,${500 - mountainShift * 0.6} T1200,${560 - mountainShift * 0.6} T1440,${480 - mountainShift * 0.6} L1440,900 Z`} fill="#312e81" className="dark:fill-[#312e81] fill-[#a5b4fc]" opacity="0.7" />
+        <path d={`M0,900 L0,${700 - mountainShift} Q240,${620 - mountainShift} 480,${680 - mountainShift} T960,${600 - mountainShift} T1440,${650 - mountainShift} L1440,900 Z`} fill="#0f0f1a" className="dark:fill-[#0f0f1a] fill-[#818cf8]" />
+
+        <g opacity="0.03" className="dark:opacity-[0.03] opacity-[0.08]">
+          <ellipse cx="200" cy="300" rx="120" ry="30" fill="white" className="animate-drift" />
+          <ellipse cx="600" cy="200" rx="150" ry="35" fill="white" className="animate-drift" style={{ animationDelay: '-20s' }} />
+          <ellipse cx="1000" cy="350" rx="100" ry="25" fill="white" className="animate-drift" style={{ animationDelay: '-40s' }} />
+          <ellipse cx="1300" cy="250" rx="130" ry="28" fill="white" className="animate-drift" style={{ animationDelay: '-10s' }} />
+        </g>
+
+        <g transform={`translate(1380, ${800 - altitude * 7})`} className="dark:block hidden">
+          <text x="0" y="0" fontSize="20" fill="#0ea5e9" filter="url(#glow)" textAnchor="middle">✈</text>
+          <circle cx="0" cy="-2" r="15" fill="none" stroke="#0ea5e9" strokeWidth="0.5" opacity="0.3" />
+        </g>
+      </svg>
+    </div>
+  );
+}import React, { useState, useEffect } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { LayoutDashboard, Briefcase, Target, Mountain } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+const navItems = [
+  { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { path: '/portfolio', label: 'Portfolio', icon: Briefcase },
+  { path: '/goals', label: 'Goals', icon: Target },
+];
+
+const phrases = [
+  "Every dollar is a soldier.",
+  "Compound interest never sleeps.",
+  "Your future self is watching.",
+];
+
+export function Sidebar() {
+  const location = useLocation();
+  const [phraseIndex, setPhraseIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setPhraseIndex((prev) => (prev + 1) % phrases.length);
+    }, 86400000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <aside className="fixed left-0 top-0 h-full w-64 z-50 glass-card border-r border-white/5 flex flex-col hidden md:flex">
+      <div className="p-6 border-b border-white/5">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-ascent-aurora to-ascent-summit flex items-center justify-center">
+            <Mountain size={20} className="text-white" />
+          </div>
+          <div>
+            <h1 className="font-serif-display text-xl tracking-wider text-white">ASCENT</h1>
+            <p className="text-[10px] tracking-[0.2em] text-ascent-summit uppercase font-medium">Wealth</p>
+          </div>
+        </div>
+      </div>
+
+      <nav className="flex-1 p-4 space-y-1">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = location.pathname === item.path;
+          return (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              className={({ isActive }) => `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 relative ${isActive ? 'bg-gradient-to-r from-ascent-aurora/20 to-transparent border-l-2 border-ascent-summit text-white shadow-[0_0_20px_rgba(99,102,241,0.15)]' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}
+            >
+              <Icon size={18} className={isActive ? 'text-ascent-summit' : ''} />
+              {item.label}
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <div className="p-4 border-t border-white/5">
+        <motion.p key={phraseIndex} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="text-xs text-slate-500 italic text-center">
+          "{phrases[phraseIndex]}"
+        </motion.p>
+      </div>
+    </aside>
+  );
+}import React, { useState, useEffect } from 'react';
+import { Sun, Moon, User } from 'lucide-react';
+
+export function TopBar() {
+  const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    const stored = localStorage.getItem('ascent_theme');
+    if (stored) {
+      setIsDark(stored === 'dark');
+      document.documentElement.classList.toggle('dark', stored === 'dark');
+    } else {
+      document.documentElement.classList.add('dark');
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const newDark = !isDark;
+    setIsDark(newDark);
+    document.documentElement.classList.toggle('dark', newDark);
+    localStorage.setItem('ascent_theme', newDark ? 'dark' : 'light');
+  };
+
+  const greetings = ['Good morning, climber.', 'The summit awaits.', 'Keep ascending.', 'Above the clouds.'];
+  const greeting = greetings[new Date().getHours() % greetings.length];
+
+  return (
+    <header className="h-16 flex items-center justify-between px-8 glass-card border-b border-white/5 z-40">
+      <div>
+        <p className="text-sm text-slate-400">{greeting}</p>
+      </div>
+      <div className="flex items-center gap-4">
+        <button onClick={toggleTheme} className="p-2 rounded-xl hover:bg-white/5 transition-colors text-slate-400 hover:text-white">
+          {isDark ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-ascent-aurora to-ascent-summit flex items-center justify-center">
+          <User size={14} className="text-white" />
+        </div>
+      </div>
+    </header>
+  );
+}import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Plane } from 'lucide-react';
+import { GlassCard } from '../UI/GlassCard';
+import { AnimatedNumber } from '../UI/AnimatedNumber';
+import { Badge } from '../UI/Badge';
+import { AreaChart, Area, ResponsiveContainer } from 'recharts';
+
+const taglines = ["You're above the clouds.", "Keep climbing.", "The summit is closer than you think."];
+
+export function NetWorthHero({ totalValue, totalGain, totalGainPercent, snapshots }) {
+  const [taglineIndex, setTaglineIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => setTaglineIndex((prev) => (prev + 1) % taglines.length), 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const sparkData = snapshots.slice(-30).map((s, i) => ({ day: i, value: s.totalValue }));
+
+  return (
+    <GlassCard glow className="relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-64 h-64 bg-ascent-aurora/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+      <div className="relative z-10">
+        <div className="flex items-start justify-between mb-2">
+          <div>
+            <p className="text-sm text-slate-400 mb-1 uppercase tracking-wider">Total Net Worth</p>
+            <h2 className="font-serif-display text-5xl md:text-6xl dark:text-white text-slate-900">
+              <AnimatedNumber value={totalValue} prefix="$" decimals={0} />
+            </h2>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-ascent-summit/10 border border-ascent-summit/20">
+            <Plane size={14} className="text-ascent-summit" />
+            <span className="text-sm font-medium text-ascent-summit">ALTITUDE: {totalValue.toLocaleString()} ft</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 mb-6">
+          <Badge value={totalGainPercent} prefix="" />
+          <span className="text-sm text-slate-400"><AnimatedNumber value={totalGain} prefix="$" decimals={0} /> this month</span>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <motion.p key={taglineIndex} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="text-lg italic dark:text-slate-300 text-slate-600 font-serif-display">
+            "{taglines[taglineIndex]}"
+          </motion.p>
+          <div className="w-48 h-16">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={sparkData}>
+                <defs>
+                  <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#6366f1" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <Area type="monotone" dataKey="value" stroke="#6366f1" strokeWidth={2} fill="url(#sparkGrad)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+    </GlassCard>
+  );
+}import React from 'react';
+import { motion } from 'framer-motion';
+import { GlassCard } from '../UI/GlassCard';
+import { AnimatedNumber } from '../UI/AnimatedNumber';
+
+export function AltitudeBar({ totalValue, goals }) {
+  const summitGoal = goals.length > 0 ? Math.max(...goals.map(g => g.targetAmount)) : 500000;
+  const progress = Math.min(100, (totalValue / summitGoal) * 100);
+
+  return (
+    <GlassCard className="relative">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-lg font-medium dark:text-white text-slate-900">Altitude Meter</h3>
+        <span className="text-sm text-slate-400">Summit Goal: <AnimatedNumber value={summitGoal} prefix="$" decimals={0} /></span>
+      </div>
+
+      <div className="relative h-12 bg-white/5 rounded-xl overflow-hidden border border-white/5">
+        <div className="absolute inset-0 flex items-center justify-between px-4">
+          {Array.from({ length: 10 }).map((_, i) => <div key={i} className="w-px h-4 bg-white/10" />)}
+        </div>
+        <motion.div className="absolute inset-y-0 left-0 rounded-xl" style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #6366f1 0%, #0ea5e9 50%, #10b981 100%)' }} initial={{ width: 0 }} animate={{ width: `${progress}%` }} transition={{ duration: 1.5, type: 'spring', stiffness: 50 }} />
+        <motion.div className="absolute top-1/2 -translate-y-1/2 text-xl" style={{ left: `${progress}%` }} initial={{ left: 0 }} animate={{ left: `${progress}%` }} transition={{ duration: 1.5, type: 'spring', stiffness: 50 }}>
+          <span className="relative -translate-x-1/2 inline-block">✈️</span>
+        </motion.div>
+      </div>
+
+      <div className="flex justify-between mt-3 text-xs text-slate-400">
+        <span>Ground Level $0</span>
+        <span className="text-ascent-summit font-medium">You are {progress.toFixed(1)}% of the way to your summit</span>
+        <span>Summit ${summitGoal.toLocaleString()}</span>
+      </div>
+    </GlassCard>
+  );
+}import React from 'react';
+import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
+import { GlassCard } from '../UI/GlassCard';
+
+const COLORS = { Stock: '#6366f1', Crypto: '#0ea5e9', ETF: '#10b981', Cash: '#f59e0b', 'Real Estate': '#ec4899', Bond: '#8b5cf6', Other: '#64748b' };
+
+export function AssetAllocation({ allocationByType, totalValue }) {
+  const data = Object.entries(allocationByType).filter(([_, value]) => value > 0).map(([name, value]) => ({
+    name, value: Math.round(value), percent: totalValue > 0 ? ((value / totalValue) * 100).toFixed(1) : 0,
+  }));
+
+  return (
+    <GlassCard className="h-full">
+      <h3 className="text-lg font-medium mb-4 dark:text-white text-slate-900">Asset Allocation</h3>
+      <div className="h-64">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie data={data} cx="50%" cy="50%" innerRadius={60} outerRadius={90} paddingAngle={4} dataKey="value" stroke="none">
+              {data.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[entry.name] || COLORS.Other} />)}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="flex flex-wrap gap-3 mt-4 justify-center">
+        {data.map((item) => (
+          <div key={item.name} className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[item.name] || COLORS.Other }} />
+            <span className="text-xs text-slate-400">{item.name} ({item.percent}%)</span>
+          </div>
+        ))}
+      </div>
+    </GlassCard>
+  );
+}import React from 'react';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { GlassCard } from '../UI/GlassCard';
+
+const CustomTooltip = ({ active, payload }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="custom-tooltip">
+        <p className="text-sm text-slate-300">{payload[0].payload.date}</p>
+        <p className="text-lg font-semibold text-white">${payload[0].value.toLocaleString()}</p>
+      </div>
+    );
+  }
+  return null;
+};
+
+export function PerformanceChart({ snapshots }) {
+  const data = snapshots.slice(-90);
+  return (
+    <GlassCard className="h-full">
+      <h3 className="text-lg font-medium mb-4 dark:text-white text-slate-900">Performance</h3>
+      <div className="h-64">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
+            <defs>
+              <linearGradient id="perfGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+            <XAxis dataKey="date" tick={{ fill: '#64748b', fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(value) => { const d = new Date(value); return `${d.getMonth() + 1}/${d.getDate()}`; }} />
+            <YAxis tick={{ fill: '#64748b', fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`} />
+            <Tooltip content={<CustomTooltip />} />
+            <Area type="monotone" dataKey="totalValue" stroke="#6366f1" strokeWidth={2} fill="url(#perfGrad)" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </GlassCard>
+  );
+}import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { GlassCard } from '../UI/GlassCard';
+import { quotes } from '../../data/quotes';
+import { Mountain } from 'lucide-react';
+
+export function QuoteCard() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => setIndex((prev) => (prev + 1) % quotes.length), 8000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const quote = quotes[index];
+
+  return (
+    <GlassCard className="relative overflow-hidden">
+      <div className="absolute -right-4 -bottom-4 opacity-[0.03]"><Mountain size={120} /></div>
+      <AnimatePresence mode="wait">
+        <motion.div key={index} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.5 }} className="relative z-10">
+          <p className="text-xl md:text-2xl italic font-serif-display dark:text-white text-slate-800 leading-relaxed mb-4">"{quote.text}"</p>
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">{quote.icon}</span>
+            <span className="text-sm text-slate-400 font-medium">{quote.author}</span>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </GlassCard>
+  );
+}import React from 'react';
+import { motion } from 'framer-motion';
+import { Pencil, Trash2, TrendingUp, TrendingDown } from 'lucide-react';
+import { GlassCard } from '../UI/GlassCard';
+import { AnimatedNumber } from '../UI/AnimatedNumber';
+
+export function PortfolioTable({ investments, onEdit, onDelete, filter }) {
+  const filtered = filter === 'All' ? investments : investments.filter(inv => inv.type === filter);
+
+  return (
+    <div className="space-y-3">
+      {filtered.map((inv, index) => {
+        const isGain = inv.gain >= 0;
+        return (
+          <motion.div key={inv.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.05, duration: 0.3 }}>
+            <GlassCard hover className="flex items-center gap-4 py-4 px-5">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-ascent-aurora/30 to-ascent-summit/30 flex items-center justify-center flex-shrink-0">
+                <span className="text-xs font-bold text-white">{inv.ticker || inv.name.slice(0, 2).toUpperCase()}</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <h4 className="font-medium dark:text-white text-slate-900 truncate">{inv.name}</h4>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-white/5 text-slate-400">{inv.type}</span>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">{inv.quantity} units @ ${inv.purchasePrice}</p>
+              </div>
+              <div className="hidden md:block text-right">
+                <p className="text-sm text-slate-400">Current</p>
+                <p className="text-sm font-medium dark:text-white text-slate-900">${inv.currentPrice}</p>
+              </div>
+              <div className="hidden lg:block text-right min-w-[100px]">
+                <p className="text-sm text-slate-400">Value</p>
+                <p className="text-sm font-medium dark:text-white text-slate-900"><AnimatedNumber value={inv.totalValue} prefix="$" decimals={0} /></p>
+              </div>
+              <div className="text-right min-w-[100px]">
+                <div className={`flex items-center justify-end gap-1 text-sm font-medium ${isGain ? 'text-emerald-400' : 'text-red-400'}`}>
+                  {isGain ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                  <AnimatedNumber value={inv.gain} prefix={isGain ? '+$' : '-$'} decimals={0} />
+                </div>
+                <p className={`text-xs ${isGain ? 'text-emerald-400/70' : 'text-red-400/70'}`}>{isGain ? '+' : ''}{inv.gainPercent.toFixed(1)}%</p>
+              </div>
+              <div className="flex items-center gap-1 flex-shrink-0">
+                <button onClick={() => onEdit(inv)} className="p-2 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors"><Pencil size={14} /></button>
+                <button onClick={() => onDelete(inv.id)} className="p-2 rounded-lg hover:bg-red-500/10 text-slate-400 hover:text-red-400 transition-colors"><Trash2 size={14} /></button>
+              </div>
+            </GlassCard>
+          </motion.div>
+        );
+      })}
+      {filtered.length === 0 && <div className="text-center py-12 text-slate-500">No investments found in this category.</div>}
+    </div>
+  );
+}import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X } from 'lucide-react';
+
+const assetTypes = ['Stock', 'Crypto', 'Real Estate', 'Cash', 'Bond', 'ETF', 'Other'];
+
+export function AddInvestmentModal({ isOpen, onClose, onSubmit, editInvestment }) {
+  const [form, setForm] = useState({ name: '', type: 'Stock', ticker: '', quantity: '', purchasePrice: '', currentPrice: '', purchaseDate: new Date().toISOString().split('T')[0], notes: '' });
+  const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    if (editInvestment) {
+      setForm({ name: editInvestment.name || '', type: editInvestment.type || 'Stock', ticker: editInvestment.ticker || '', quantity: editInvestment.quantity || '', purchasePrice: editInvestment.purchasePrice || '', currentPrice: editInvestment.currentPrice || '', purchaseDate: editInvestment.purchaseDate || new Date().toISOString().split('T')[0], notes: editInvestment.notes || '' });
+    } else {
+      setForm({ name: '', type: 'Stock', ticker: '', quantity: '', purchasePrice: '', currentPrice: '', purchaseDate: new Date().toISOString().split('T')[0], notes: '' });
+    }
+    setErrors({});
+  }, [editInvestment, isOpen]);
+
+  const validate = () => {
+    const newErrors = {};
+    if (!form.name.trim()) newErrors.name = 'Asset name is required';
+    if (!form.quantity || Number(form.quantity) <= 0) newErrors.quantity = 'Valid quantity required';
+    if (!form.purchasePrice || Number(form.purchasePrice) < 0) newErrors.purchasePrice = 'Valid purchase price required';
+    if (!form.currentPrice || Number(form.currentPrice) < 0) newErrors.currentPrice = 'Valid current price required';
+    if (!form.purchaseDate) newErrors.purchaseDate = 'Purchase date is required';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    onSubmit({ ...form, quantity: Number(form.quantity), purchasePrice: Number(form.purchasePrice), currentPrice: Number(form.currentPrice) });
+    onClose();
+  };
+
+  const inputClass = (field) => `w-full px-4 py-3 rounded-xl bg-white/5 border ${errors[field] ? 'border-red-500/50' : 'border-white/10'} dark:text-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-ascent-summit/50 focus:ring-1 focus:ring-ascent-summit/20 transition-all`;
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+          <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="relative w-full max-w-lg glass-card rounded-2xl p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-semibold dark:text-white text-slate-900">{editInvestment ? 'Edit Investment' : 'Add Investment'}</h2>
+              <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors"><X size={18} /></button>
+            </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm text-slate-400 mb-1.5">Asset Name *</label>
+                <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g., Apple Inc." className={inputClass('name')} />
+                {errors.name && <p className="text-xs text-red-400 mt-1">{errors.name}</p>}
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1.5">Asset Type *</label>
+                  <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={inputClass('type')}>{assetTypes.map(t => <option key={t} value={t}>{t}</option>)}</select>
+                </div>
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1.5">Ticker/Symbol</label>
+                  <input type="text" value={form.ticker} onChange={(e) => setForm({ ...form, ticker: e.target.value })} placeholder="e.g., AAPL" className={inputClass('ticker')} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1.5">Quantity *</label>
+                  <input type="number" step="any" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} placeholder="10" className={inputClass('quantity')} />
+                  {errors.quantity && <p className="text-xs text-red-400 mt-1">{errors.quantity}</p>}
+                </div>
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1.5">Purchase Date *</label>
+                  <input type="date" value={form.purchaseDate} onChange={(e) => setForm({ ...form, purchaseDate: e.target.value })} className={inputClass('purchaseDate')} />
+                  {errors.purchaseDate && <p className="text-xs text-red-400 mt-1">{errors.purchaseDate}</p>}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1.5">Purchase Price *</label>
+                  <input type="number" step="any" value={form.purchasePrice} onChange={(e) => setForm({ ...form, purchasePrice: e.target.value })} placeholder="150.00" className={inputClass('purchasePrice')} />
+                  {errors.purchasePrice && <p className="text-xs text-red-400 mt-1">{errors.purchasePrice}</p>}
+                </div>
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1.5">Current Price *</label>
+                  <input type="number" step="any" value={form.currentPrice} onChange={(e) => setForm({ ...form, currentPrice: e.target.value })} placeholder="189.00" className={inputClass('currentPrice')} />
+                  {errors.currentPrice && <p className="text-xs text-red-400 mt-1">{errors.currentPrice}</p>}
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1.5">Notes</label>
+                <textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Optional notes..." rows={3} className={inputClass('notes')} />
+              </div>
+              <button type="submit" className="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-ascent-aurora to-ascent-summit text-white font-medium hover:shadow-[0_0_30px_rgba(99,102,241,0.3)] transition-shadow">{editInvestment ? 'Update Investment' : 'Add to Portfolio'}</button>
+            </form>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}import React from 'react';
+import { motion } from 'framer-motion';
+import { Pencil, Trash2, Mountain, CheckCircle2 } from 'lucide-react';
+import { GlassCard } from '../UI/GlassCard';
+import { AnimatedNumber } from '../UI/AnimatedNumber';
+
+export function GoalCard({ goal, onEdit, onDelete }) {
+  return (
+    <GlassCard hover className="relative overflow-hidden">
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${goal.isAchieved ? 'bg-emerald-500/20' : 'bg-ascent-aurora/20'}`}>
+            {goal.isAchieved ? <CheckCircle2 size={20} className="text-emerald-400" /> : <Mountain size={20} className="text-ascent-summit" />}
+          </div>
+          <div>
+            <h3 className="font-medium dark:text-white text-slate-900">{goal.name}</h3>
+            <p className="text-xs text-slate-500">Target: <AnimatedNumber value={goal.targetAmount} prefix="$" decimals={0} /> by {goal.targetDate}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1">
+          <button onClick={() => onEdit(goal)} className="p-2 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors"><Pencil size={14} /></button>
+          <button onClick={() => onDelete(goal.id)} className="p-2 rounded-lg hover:bg-red-500/10 text-slate-400 hover:text-red-400 transition-colors"><Trash2 size={14} /></button>
+        </div>
+      </div>
+
+      <div className="relative h-32 mb-4">
+        <svg viewBox="0 0 200 100" className="w-full h-full" preserveAspectRatio="none">
+          <path d="M0,100 L50,40 L100,10 L150,40 L200,100 Z" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+          <defs>
+            <clipPath id={`mountain-clip-${goal.id}`}><path d="M0,100 L50,40 L100,10 L150,40 L200,100 Z" /></clipPath>
+          </defs>
+          <rect x="0" y={100 - (goal.progress / 100) * 100} width="200" height="100" fill="url(#mountainGrad)" clipPath={`url(#mountain-clip-${goal.id})`} />
+          <linearGradient id="mountainGrad" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#6366f1" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0.6" />
+          </linearGradient>
+          {goal.isAchieved && (
+            <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 200 }}>
+              <line x1="100" y1="10" x2="100" y2="-5" stroke="#f59e0b" strokeWidth="2" />
+              <polygon points="100,-5 115,2 100,9" fill="#f59e0b" />
+            </motion.g>
+          )}
+        </svg>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div className="flex items-baseline gap-2">
+          <span className="text-2xl font-bold dark:text-white text-slate-900">{goal.progress.toFixed(1)}%</span>
+          <span className="text-sm text-slate-500"><AnimatedNumber value={goal.currentAmount} prefix="$" decimals={0} /> / <AnimatedNumber value={goal.targetAmount} prefix="$" decimals={0} /></span>
+        </div>
+        <div>
+          {goal.isAchieved ? (
+            <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium flex items-center gap-1"><Mountain size={12} /> ACHIEVED 🏔️</span>
+          ) : (
+            <span className="text-xs text-slate-500">{goal.daysRemaining > 0 ? `${goal.daysRemaining} days remaining` : 'Overdue'}</span>
+          )}
+        </div>
+      </div>
+      {goal.notes && <p className="text-xs text-slate-500 mt-3 italic">{goal.notes}</p>}
+    </GlassCard>
+  );
+}import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X } from 'lucide-react';
+
+export function AddGoalModal({ isOpen, onClose, onSubmit, editGoal }) {
+  const [form, setForm] = useState({ name: '', targetAmount: '', targetDate: '', linkedToPortfolio: true, currentAmount: '', notes: '' });
+  const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    if (editGoal) {
+      setForm({ name: editGoal.name || '', targetAmount: editGoal.targetAmount || '', targetDate: editGoal.targetDate || '', linkedToPortfolio: editGoal.linkedToPortfolio ?? true, currentAmount: editGoal.currentAmount || '', notes: editGoal.notes || '' });
+    } else {
+      setForm({ name: '', targetAmount: '', targetDate: '', linkedToPortfolio: true, currentAmount: '', notes: '' });
+    }
+    setErrors({});
+  }, [editGoal, isOpen]);
+
+  const validate = () => {
+    const newErrors = {};
+    if (!form.name.trim()) newErrors.name = 'Goal name is required';
+    if (!form.targetAmount || Number(form.targetAmount) <= 0) newErrors.targetAmount = 'Valid target amount required';
+    if (!form.targetDate) newErrors.targetDate = 'Target date is required';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    onSubmit({ ...form, targetAmount: Number(form.targetAmount), currentAmount: form.currentAmount ? Number(form.currentAmount) : 0 });
+    onClose();
+  };
+
+  const inputClass = (field) => `w-full px-4 py-3 rounded-xl bg-white/5 border ${errors[field] ? 'border-red-500/50' : 'border-white/10'} dark:text-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-ascent-summit/50 focus:ring-1 focus:ring-ascent-summit/20 transition-all`;
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+          <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="relative w-full max-w-lg glass-card rounded-2xl p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-semibold dark:text-white text-slate-900">{editGoal ? 'Edit Goal' : 'Set New Goal'}</h2>
+              <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors"><X size={18} /></button>
+            </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm text-slate-400 mb-1.5">Goal Name *</label>
+                <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g., First $100K" className={inputClass('name')} />
+                {errors.name && <p className="text-xs text-red-400 mt-1">{errors.name}</p>}
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1.5">Target Amount ($) *</label>
+                  <input type="number" step="any" value={form.targetAmount} onChange={(e) => setForm({ ...form, targetAmount: e.target.value })} placeholder="100000" className={inputClass('targetAmount')} />
+                  {errors.targetAmount && <p className="text-xs text-red-400 mt-1">{errors.targetAmount}</p>}
+                </div>
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1.5">Target Date *</label>
+                  <input type="date" value={form.targetDate} onChange={(e) => setForm({ ...form, targetDate: e.target.value })} className={inputClass('targetDate')} />
+                  {errors.targetDate && <p className="text-xs text-red-400 mt-1">{errors.targetDate}</p
